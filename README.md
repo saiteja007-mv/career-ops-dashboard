@@ -23,7 +23,7 @@ A self-hosted web dashboard for the [career-ops](https://github.com/santifer/car
 ## Quick start
 
 ```bash
-git clone https://github.com/<your-username>/career-ops-dashboard
+git clone https://github.com/saiteja007-mv/career-ops-dashboard
 cd career-ops-dashboard
 npm run setup       # interactive — asks for your career-ops path
 npm start           # then open http://localhost:3000

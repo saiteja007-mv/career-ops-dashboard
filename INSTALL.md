@@ -5,7 +5,7 @@ If you'd rather not run the setup wizard, here's the bare minimum:
 ## 1. Clone & install
 
 ```bash
-git clone https://github.com/<your-username>/career-ops-dashboard
+git clone https://github.com/saiteja007-mv/career-ops-dashboard
 cd career-ops-dashboard
 npm install
 ```
