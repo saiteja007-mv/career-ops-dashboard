@@ -1,0 +1,32 @@
+{
+  "name": "career-ops-dashboard",
+  "version": "1.0.0",
+  "description": "Self-hosted web dashboard for the career-ops AI job search pipeline. Anthropic-styled UI, status tracking, contacts, outreach, and PDF management.",
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "setup": "node setup.mjs",
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "keywords": [
+    "career-ops",
+    "job-search",
+    "dashboard",
+    "ats",
+    "express",
+    "claude-code"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "express": "^4.21.0",
+    "js-yaml": "^4.1.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/<your-username>/career-ops-dashboard"
+  }
+}
