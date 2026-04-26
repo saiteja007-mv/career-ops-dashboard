@@ -2,7 +2,11 @@
 
 A self-hosted web dashboard for the [career-ops](https://github.com/santifer/career-ops) AI job search pipeline. Anthropic-styled UI for tracking applications, scores, contacts, outreach status, and PDF resumes — all reading directly from your local career-ops project files.
 
-![Dashboard preview](https://via.placeholder.com/1200x600?text=Career+Ops+Dashboard)
+<p align="center">
+  <img src="./docs/dashboard-light.png" alt="Career Ops Dashboard — light theme" width="49%" />
+  <img src="./docs/dashboard-dark.png"  alt="Career Ops Dashboard — dark theme"  width="49%" />
+</p>
+<p align="center"><sub>Light + dark themes — toggle from the top right.</sub></p>
 
 ## Features
 
