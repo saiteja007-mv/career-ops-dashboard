@@ -8,6 +8,17 @@ A self-hosted web dashboard for the [career-ops](https://github.com/santifer/car
 </p>
 <p align="center"><sub>Light + dark themes — toggle from the top right.</sub></p>
 
+## Tour
+
+### Pipeline — sortable table of every evaluated job
+![Pipeline view](./docs/dashboard-pipeline.png)
+
+### Contacts — pre-drafted LinkedIn / email outreach per company
+![Contacts view](./docs/dashboard-contacts.png)
+
+### Config — visually edit `portals.yml` (filters, queries, tracked companies)
+![Config view](./docs/dashboard-config.png)
+
 ## Features
 
 - **Pipeline view** — sortable table of every evaluated job with score, status, posted date, outreach state, and tailored PDF
