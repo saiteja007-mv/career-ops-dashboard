@@ -61,9 +61,27 @@
           </button>
         </li>
         <li role="presentation">
+          <button id="tab-outreach-log" type="button" class="nav-tab" role="tab"
+                  aria-selected="false" aria-controls="view-outreach-log" data-view="outreach-log">
+            📨 Outreach Log
+          </button>
+        </li>
+        <li role="presentation">
           <button id="tab-config" type="button" class="nav-tab" role="tab"
                   aria-selected="false" aria-controls="view-config" data-view="config">
             ⚙ Config
+          </button>
+        </li>
+        <li>
+          <button id="tab-nb" type="button" class="nav-tab" role="tab"
+                  aria-selected="false" aria-controls="view-nb" data-view="nb">
+            🅝 Nb apps
+          </button>
+        </li>
+        <li>
+          <button id="tab-tsenta" type="button" class="nav-tab" role="tab"
+                  aria-selected="false" aria-controls="view-tsenta" data-view="tsenta">
+            🅣 Tsenta apps
           </button>
         </li>
       </ul>
@@ -99,6 +117,15 @@
       </div>
     </div>
   </nav>
+
+  <!-- ─── 120-working-day timeline banner ─────────────────────── -->
+  <div id="timeline-bar" class="timeline-bar" role="progressbar" aria-label="Job search timeline">
+    <div class="container timeline-inner">
+      <span class="timeline-label" id="timeline-label"></span>
+      <div class="timeline-track"><div class="timeline-fill" id="timeline-fill"></div></div>
+      <span class="timeline-sub" id="timeline-sub"></span>
+    </div>
+  </div>
 
   <!-- ─── Main ────────────────────────────────────────────────── -->
   <main class="main">
@@ -253,10 +280,17 @@
             <option>SKIP</option>
           </select>
 
+          <!-- Presets for the score filter below. These set #score-filter, which stays
+               the single source of truth for the score threshold. -->
+          <div class="score-seg" role="group" aria-label="Score view">
+            <button type="button" class="score-seg-btn active" data-score-view="high">4.0+ only</button>
+            <button type="button" class="score-seg-btn" data-score-view="all">All jobs</button>
+          </div>
+
           <select class="filter-select" id="score-filter" aria-label="Filter by score">
             <option value="">All scores</option>
             <option value="4.5">≥ 4.5</option>
-            <option value="4.0">≥ 4.0</option>
+            <option value="4.0" selected>≥ 4.0</option>
             <option value="3.5">≥ 3.5</option>
           </select>
 
@@ -272,12 +306,22 @@
           <span class="result-count" id="result-count" aria-live="polite">— jobs</span>
         </div>
 
+        <!-- Bulk-action bar (shown when ≥1 row selected) -->
+        <div class="bulk-bar" id="bulk-bar" style="display:none" role="region" aria-label="Bulk actions">
+          <span class="bulk-count" id="bulk-count">0 selected</span>
+          <button type="button" class="bulk-delete-btn" id="bulk-delete-btn">🗑 Delete selected</button>
+          <button type="button" class="bulk-clear-btn" id="bulk-clear-btn">Clear</button>
+        </div>
+
         <!-- Table -->
         <div class="table-card">
           <div class="table-wrap">
             <table aria-label="Application pipeline">
               <thead>
                 <tr>
+                  <th class="th-select">
+                    <input type="checkbox" id="select-all-rows" aria-label="Select all visible applications" />
+                  </th>
                   <th data-sort="number">
                     # <span class="sort-icon" aria-hidden="true">↕</span>
                   </th>
@@ -294,6 +338,9 @@
                   <th data-sort="posted">
                     Posted <span class="sort-icon" aria-hidden="true">↕</span>
                   </th>
+                  <th data-sort="applied">
+                    Applied on <span class="sort-icon" aria-hidden="true">↕</span>
+                  </th>
                   <th data-sort="status">
                     Status <span class="sort-icon" aria-hidden="true">↕</span>
                   </th>
@@ -304,7 +351,7 @@
                 </tr>
               </thead>
               <tbody id="pipeline-tbody">
-                <tr><td colspan="9" class="table-empty">
+                <tr><td colspan="11" class="table-empty">
                   <div class="loading-spinner">
                     <div class="spinner-ring"></div>
                     <span>Loading pipeline…</span>
@@ -356,6 +403,93 @@
           <div class="loading-spinner">
             <div class="spinner-ring"></div>
             <span>Loading contacts…</span>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- ══ OUTREACH LOG VIEW ═══════════════════════════════ -->
+      <section id="view-outreach-log" class="view" role="tabpanel"
+               aria-labelledby="tab-outreach-log">
+
+        <div class="page-header">
+          <h1 class="page-title">Outreach Log</h1>
+          <p class="page-subtitle">
+            LinkedIn connection requests sent via Unipile — tracked live from
+            <code>data/outreach_log.json</code>.
+          </p>
+        </div>
+
+        <!-- Stat cards -->
+        <div class="stats-grid" style="margin-bottom:1.25rem">
+          <div class="stat-card">
+            <div class="stat-label">Total Sent</div>
+            <div class="stat-value" id="ol-total">—</div>
+            <div class="stat-sub">connection invites</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Sent Today</div>
+            <div class="stat-value green" id="ol-today">—</div>
+            <div class="stat-sub">actual Unipile sends</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Drafted Today</div>
+            <div class="stat-value green" id="ol-drafted-today">—</div>
+            <div class="stat-sub">from contacts.json</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">This Week</div>
+            <div class="stat-value accent" id="ol-week">—</div>
+            <div class="stat-sub">last 7 days</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Recruiters</div>
+            <div class="stat-value" id="ol-recruiters">—</div>
+            <div class="stat-sub">talent/sourcing titles</div>
+          </div>
+        </div>
+
+        <!-- Toolbar -->
+        <div class="toolbar">
+          <div class="search-wrap">
+            <svg class="search-icon" xmlns="http://www.w3.org/2000/svg"
+                 width="16" height="16" viewBox="0 0 24 24" fill="none"
+                 stroke="currentColor" stroke-width="2"
+                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"/>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            </svg>
+            <input type="search" class="search-input" id="outreach-search"
+                   placeholder="Search name, title, company, message…"
+                   aria-label="Search outreach log" />
+          </div>
+          <span class="result-count" id="outreach-count" aria-live="polite">— sent</span>
+        </div>
+
+        <!-- Table -->
+        <div class="table-card">
+          <div class="table-wrap">
+            <table aria-label="Outreach log">
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Title / Company</th>
+                  <th>Sent</th>
+                  <th>Channel</th>
+                  <th>Status</th>
+                  <th>Message</th>
+                  <th>Profile</th>
+                </tr>
+              </thead>
+              <tbody id="outreach-tbody">
+                <tr><td colspan="7" class="table-empty">
+                  <div class="loading-spinner">
+                    <div class="spinner-ring"></div>
+                    <span>Loading outreach…</span>
+                  </div>
+                </td></tr>
+              </tbody>
+            </table>
           </div>
         </div>
 
@@ -440,6 +574,259 @@
         <div class="config-save-bar">
           <span class="config-save-status" id="config-save-status"></span>
           <button type="button" class="config-save-btn" id="config-save-btn">Save Configuration</button>
+        </div>
+
+      </section>
+
+      <!-- ══ NB APPLICATIONS VIEW (consultancy submissions) ═══════ -->
+      <section id="view-nb" class="view" role="tabpanel"
+               aria-labelledby="tab-nb">
+
+        <div class="page-header nb-page-header">
+          <div>
+            <h1 class="page-title">Consultancy Applications</h1>
+            <p class="page-subtitle">
+              Submissions tracked from your configured Gmail labels
+              (Submissions, Rejections, interview, assessment, availability).
+            </p>
+          </div>
+          <div class="nb-refresh-wrap">
+            <span class="nb-synced" id="nb-synced" title="Full Gmail pull runs automatically at logon and daily noon"></span>
+            <button type="button" class="nb-refresh-btn" id="nb-refresh-btn" title="Reload the latest synced data">
+              <svg class="nb-refresh-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/>
+              </svg>
+              <span>Refresh</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Hero stats -->
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-label">Total Applications</div>
+            <div class="stat-value" id="nb-hero-total">0</div>
+            <div class="stat-sub" id="nb-hero-total-sub">across all time</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Today</div>
+            <div class="stat-value green" id="nb-hero-today">0</div>
+            <div class="stat-sub" id="nb-hero-today-sub">submitted today</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Active</div>
+            <div class="stat-value accent" id="nb-hero-active">0</div>
+            <div class="stat-sub" id="nb-hero-active-sub">not rejected</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Rejected</div>
+            <div class="stat-value muted" id="nb-hero-rejected">0</div>
+            <div class="stat-sub" id="nb-hero-rejected-sub">closed</div>
+          </div>
+        </div>
+
+        <!-- Calendar + trend side by side on wide screens -->
+        <div class="nb-viz-row">
+        <!-- Daily calendar (heatmap of submissions per day) -->
+        <div class="nb-calendar-card">
+          <div class="nb-calendar-header">
+            <button type="button" class="nb-cal-nav" id="nb-cal-prev" aria-label="Previous month">‹</button>
+            <h2 class="nb-cal-title" id="nb-cal-title">Month</h2>
+            <button type="button" class="nb-cal-nav" id="nb-cal-next" aria-label="Next month">›</button>
+          </div>
+          <div class="nb-cal-weekdays">
+            <span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span>
+          </div>
+          <div class="nb-cal-grid" id="nb-cal-grid"></div>
+          <div class="nb-cal-legend">
+            <span class="nb-cal-legend-label">Less</span>
+            <span class="nb-cal-cell nb-cal-l0 nb-cal-legend-cell"></span>
+            <span class="nb-cal-cell nb-cal-l1 nb-cal-legend-cell"></span>
+            <span class="nb-cal-cell nb-cal-l2 nb-cal-legend-cell"></span>
+            <span class="nb-cal-cell nb-cal-l3 nb-cal-legend-cell"></span>
+            <span class="nb-cal-cell nb-cal-l4 nb-cal-legend-cell"></span>
+            <span class="nb-cal-legend-label">More</span>
+          </div>
+        </div>
+
+        <!-- Submission trend (stacked area: me + Nb) -->
+        <div class="nb-trend-card">
+          <div class="nb-trend-header">
+            <div>
+              <h2 class="nb-trend-title">Submission Trend</h2>
+              <div class="nb-trend-legend">
+                <span class="nb-trend-key"><span class="nb-trend-dot nb-trend-dot-mine"></span> Me</span>
+                <span class="nb-trend-key"><span class="nb-trend-dot nb-trend-dot-nb"></span> Nb</span>
+                <span class="nb-trend-key"><span class="nb-trend-dot nb-trend-dot-tsenta"></span> Tsenta</span>
+              </div>
+            </div>
+            <div class="nb-trend-filters" role="group" aria-label="Trend range">
+              <button type="button" class="nb-trend-filter" data-range="week">This Week</button>
+              <button type="button" class="nb-trend-filter active" data-range="30d">30 Days</button>
+              <button type="button" class="nb-trend-filter" data-range="year">Year</button>
+            </div>
+          </div>
+          <div class="nb-trend-chart" id="nb-trend-chart"></div>
+        </div>
+        </div><!-- /nb-viz-row -->
+
+        <!-- Filter pills -->
+        <div class="nb-filters">
+          <div class="nb-filter-group" role="group" aria-label="Filter">
+            <button type="button" class="nb-filter active" data-nb-filter="active">Active</button>
+            <button type="button" class="nb-filter" data-nb-filter="rejected">Rejected</button>
+            <button type="button" class="nb-filter" data-nb-filter="all">All</button>
+          </div>
+          <input type="search" class="nb-search" id="nb-search" placeholder="Search company or role…" />
+        </div>
+
+        <!-- Table -->
+        <div class="table-card">
+          <div class="table-wrap">
+            <table aria-label="Consultancy applications">
+              <thead>
+                <tr>
+                  <th>Last Event</th>
+                  <th>Status</th>
+                  <th>Company</th>
+                  <th>Role</th>
+                  <th class="num">Events</th>
+                  <th>Applied</th>
+                </tr>
+              </thead>
+              <tbody id="nb-tbody">
+                <tr><td colspan="6" class="table-empty">
+                  Loading… If empty, run <code>Nb applications/_raw/refresh.sh</code> to pull from Gmail.
+                </td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="table-footer" id="nb-footer" style="display:none"></div>
+        </div>
+
+      </section>
+
+      <!-- ══ TSENTA APPLICATIONS VIEW (read-only mirror) ═══════════ -->
+      <section id="view-tsenta" class="view" role="tabpanel"
+               aria-labelledby="tab-tsenta">
+
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Tsenta Applications</h1>
+            <p class="page-subtitle">
+              Read-only mirror of AutoJobs submissions from
+              <code>data/tsenta-apps.json</code>.
+            </p>
+          </div>
+        </div>
+
+        <!-- Monthly application credits -->
+        <div class="tsenta-credits" id="tsenta-credits" hidden>
+          <div class="tc-head">
+            <div>
+              <div class="tc-title">Monthly application credits</div>
+              <div class="tc-sub" id="tc-cycle">—</div>
+            </div>
+            <div class="tc-head-actions">
+              <span class="tc-goal-pill" id="tc-goal-pill">—</span>
+              <button type="button" class="nb-refresh-btn" id="tc-refresh-btn"
+                      title="Reload the credit balance and recompute the daily target">
+                <svg class="nb-refresh-ico" width="15" height="15" viewBox="0 0 24 24" fill="none"
+                     stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/>
+                </svg>
+                <span>Refresh</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="tc-numbers">
+            <div class="tc-num">
+              <div class="tc-num-v tsenta" id="tc-remaining">0</div>
+              <div class="tc-num-l">remaining</div>
+            </div>
+            <div class="tc-num">
+              <div class="tc-num-v" id="tc-used">0</div>
+              <div class="tc-num-l">used</div>
+            </div>
+            <div class="tc-num">
+              <div class="tc-num-v muted" id="tc-limit">0</div>
+              <div class="tc-num-l">monthly limit</div>
+            </div>
+          </div>
+
+          <div class="tc-bar"><div class="tc-bar-fill" id="tc-bar-fill"></div></div>
+          <div class="tc-bar-legend">
+            <span id="tc-bar-left">—</span>
+            <span id="tc-bar-right">—</span>
+          </div>
+
+          <div class="tc-pace">
+            <div class="tc-pace-item">
+              <span class="tc-pace-v" id="tc-days">0</span>
+              <span class="tc-pace-l">days left in cycle</span>
+            </div>
+            <div class="tc-pace-item">
+              <span class="tc-pace-v" id="tc-target">0</span>
+              <span class="tc-pace-l">needed / day to use all</span>
+            </div>
+            <div class="tc-pace-item">
+              <span class="tc-pace-v" id="tc-today">0</span>
+              <span class="tc-pace-l">done today</span>
+            </div>
+          </div>
+          <div class="tc-updated" id="tc-updated"></div>
+        </div>
+
+        <!-- Hero stats -->
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-label">Total</div>
+            <div class="stat-value" id="tsenta-stat-total">0</div>
+            <div class="stat-sub">all time</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Submitted</div>
+            <div class="stat-value green" id="tsenta-stat-submitted">0</div>
+            <div class="stat-sub">completed</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Failed</div>
+            <div class="stat-value muted" id="tsenta-stat-failed">0</div>
+            <div class="stat-sub">errored</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Optimized</div>
+            <div class="stat-value accent" id="tsenta-stat-optimized">0</div>
+            <div class="stat-sub">tailored CV</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Today</div>
+            <div class="stat-value green" id="tsenta-stat-today">0</div>
+            <div class="stat-sub">submitted today</div>
+          </div>
+        </div>
+
+        <!-- Table -->
+        <div class="table-card">
+          <div class="table-wrap">
+            <table aria-label="Tsenta applications">
+              <thead>
+                <tr>
+                  <th>Company</th>
+                  <th>Title</th>
+                  <th>ATS</th>
+                  <th>Status</th>
+                  <th>Optimized</th>
+                  <th>Applied</th>
+                  <th>Link</th>
+                </tr>
+              </thead>
+              <tbody id="tsenta-tbody">
+                <tr><td colspan="7" class="table-empty">Loading…</td></tr>
+              </tbody>
+            </table>
+          </div>
         </div>
 
       </section>
